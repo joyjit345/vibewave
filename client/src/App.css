@@ -1,0 +1,44 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #101018;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 22px;
+  padding: 20px;
+}
+
+h1 {
+  font-size: 55px;
+  color: #b58aff;
+}
+
+h2 {
+  font-size: 26px;
+}
+
+p {
+  color: #aaa;
+}
+
+.status {
+  padding: 15px 25px;
+  background: #242033;
+  border: 1px solid #7950ad;
+  border-radius: 12px;
+  color: #c8a8ff;
+}
