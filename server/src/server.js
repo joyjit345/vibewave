@@ -18,7 +18,13 @@ import libraryRoutes from "./routes/libraryRoutes.js";
 
 dotenv.config();
 
+// ============================================
+// INITIALIZE EXPRESS
+// ============================================
+
 const app = express();
+
+const PORT = process.env.PORT || 5000;
 
 // ============================================
 // SECURITY MIDDLEWARE
@@ -30,28 +36,66 @@ app.use(helmet());
 // CORS CONFIGURATION
 // ============================================
 
+const normalizeOrigin = (url) => {
+  return url.trim().replace(/\/+$/, "");
+};
+
 const allowedOrigins = [
   "http://localhost:5173",
-  ...(process.env.CLIENT_URLS || process.env.CLIENT_URL || "")
-    .split(",")
-    .map((url) => url.trim())
-    .filter(Boolean)
-];
+  "http://127.0.0.1:5173",
+
+  ...(process.env.CLIENT_URL || "").split(","),
+  ...(process.env.CLIENT_URLS || "").split(",")
+]
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+console.log("-----------------------------------");
+console.log("VIBEWAVE CORS CONFIGURATION");
+console.log("-----------------------------------");
+console.log("Allowed frontend origins:");
+
+allowedOrigins.forEach((origin) => {
+  console.log(`- ${origin}`);
+});
+
+console.log("-----------------------------------");
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header
-      // and requests from configured frontend URLs.
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests without an Origin header.
+      if (!origin) {
         return callback(null, true);
       }
 
+      const normalizedOrigin = normalizeOrigin(origin);
+
+      if (allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      console.error("Blocked CORS origin:", origin);
+
       return callback(new Error("Not allowed by CORS"));
     },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true
+
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS"
+    ],
+
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization"
+    ],
+
+    credentials: true,
+    optionsSuccessStatus: 204
   })
 );
 
@@ -66,7 +110,13 @@ app.use(express.urlencoded({ extended: true }));
 // LOGGER
 // ============================================
 
-app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
+app.use(
+  morgan(
+    process.env.NODE_ENV === "production"
+      ? "combined"
+      : "dev"
+  )
+);
 
 // ============================================
 // API ROUTES
@@ -104,7 +154,8 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    status: "Server is running"
+    status: "Server is running",
+    database: "Connected"
   });
 });
 
@@ -126,6 +177,18 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
   console.error("Server Error:", error);
 
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  // Handle CORS errors separately.
+  if (error.message === "Not allowed by CORS") {
+    return res.status(403).json({
+      success: false,
+      message: "This frontend origin is not allowed."
+    });
+  }
+
   res.status(error.status || 500).json({
     success: false,
     message:
@@ -139,15 +202,13 @@ app.use((error, req, res, next) => {
 // START SERVER
 // ============================================
 
-const PORT = process.env.PORT || 5000;
-
 const startServer = async () => {
   try {
     await connectDB();
 
     app.listen(PORT, "0.0.0.0", () => {
       console.log("-----------------------------------");
-      console.log("VibeWave Backend Started");
+      console.log("VIBEWAVE BACKEND STARTED");
       console.log("-----------------------------------");
       console.log(`Server listening on port ${PORT}`);
       console.log(`API: /api`);
@@ -155,7 +216,11 @@ const startServer = async () => {
       console.log("-----------------------------------");
     });
   } catch (error) {
-    console.error("Failed to start VibeWave:", error.message);
+    console.error(
+      "Failed to start VibeWave:",
+      error.message
+    );
+
     process.exit(1);
   }
 };
