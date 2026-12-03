@@ -119,20 +119,15 @@ VibeWave/
 <img width="1910" height="898" alt="image" src="https://github.com/user-attachments/assets/7e654279-b299-4f78-af4f-30fc1e01862a" />
 <img width="1916" height="900" alt="image" src="https://github.com/user-attachments/assets/63204257-84ed-4c0d-81a7-75963e06360d" />
 <img width="1907" height="897" alt="image" src="https://github.com/user-attachments/assets/ee1f26dd-f320-446a-811b-0849f91e81b2" />
+<img width="1912" height="902" alt="image" src="https://github.com/user-attachments/assets/291a5ba5-654d-40dd-9c4a-91ea5a6c25e0" />
+<img width="1910" height="887" alt="image" src="https://github.com/user-attachments/assets/f889a8d9-b918-4ee7-881a-b44010ece5da" />
+<img width="1911" height="902" alt="image" src="https://github.com/user-attachments/assets/a4576145-31b8-4185-92b3-47595dc78d1c" />
 
 
 
 
 
-You can create a `screenshots` folder and add images such as:
 
-- Home Page
-- Music Discovery
-- Music Player
-- Mood Station
-- Focus Mode
-- Personal Library
-- Login and Registration
 
 
 
