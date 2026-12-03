@@ -12,7 +12,10 @@ import authRoutes from "./routes/authRoutes.js";
 import youtubeRoutes from "./routes/youtubeRoutes.js";
 import libraryRoutes from "./routes/libraryRoutes.js";
 
-// Load environment variables
+// ============================================
+// LOAD ENVIRONMENT VARIABLES
+// ============================================
+
 dotenv.config();
 
 const app = express();
@@ -27,9 +30,25 @@ app.use(helmet());
 // CORS CONFIGURATION
 // ============================================
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  ...(process.env.CLIENT_URLS || process.env.CLIENT_URL || "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean)
+];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header
+      // and requests from configured frontend URLs.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true
@@ -41,25 +60,21 @@ app.use(
 // ============================================
 
 app.use(express.json({ limit: "10mb" }));
-
 app.use(express.urlencoded({ extended: true }));
 
 // ============================================
 // LOGGER
 // ============================================
 
-app.use(morgan("dev"));
+app.use(morgan(process.env.NODE_ENV === "production" ? "combined" : "dev"));
 
 // ============================================
 // API ROUTES
 // ============================================
 
 app.use("/api/songs", songRoutes);
-
 app.use("/api/auth", authRoutes);
-
 app.use("/api/youtube", youtubeRoutes);
-
 app.use("/api/library", libraryRoutes);
 
 // ============================================
@@ -89,9 +104,7 @@ app.get("/", (req, res) => {
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
-    status: "Server is running",
-    database:
-      "Check server logs for MongoDB connection status"
+    status: "Server is running"
   });
 });
 
@@ -132,16 +145,15 @@ const startServer = async () => {
   try {
     await connectDB();
 
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log("-----------------------------------");
-      console.log("🎵 VibeWave Backend Started");
+      console.log("VibeWave Backend Started");
       console.log("-----------------------------------");
-      console.log(`Server: http://localhost:${PORT}`);
-      console.log(`API: http://localhost:${PORT}/api`);
-      console.log(`YouTube: http://localhost:${PORT}/api/youtube`);
+      console.log(`Server listening on port ${PORT}`);
+      console.log(`API: /api`);
+      console.log(`Health: /api/health`);
       console.log("-----------------------------------");
     });
-
   } catch (error) {
     console.error("Failed to start VibeWave:", error.message);
     process.exit(1);
