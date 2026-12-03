@@ -1,5 +1,6 @@
 
 import express from "express";
+
 import {
   registerUser,
   loginUser
@@ -9,10 +10,21 @@ import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// ============================================
+// PUBLIC AUTHENTICATION ROUTES
+// ============================================
+
+// Register a new user
 router.post("/register", registerUser);
+
+// Login an existing user
 router.post("/login", loginUser);
 
-// Protected route
+// ============================================
+// PROTECTED AUTHENTICATION ROUTES
+// ============================================
+
+// Get authenticated user profile
 router.get("/profile", protect, (req, res) => {
   res.status(200).json({
     success: true,
@@ -20,5 +32,9 @@ router.get("/profile", protect, (req, res) => {
     userId: req.userId
   });
 });
+
+// ============================================
+// EXPORT ROUTER
+// ============================================
 
 export default router;
